@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
-"""Regenere kstuff-ng.json depuis la derniere release de EchoStretch/kstuff-ng."""
-import hashlib, json, os, urllib.request
+"""Regenere kstuff-ng.json (note courte "nouveautes") et CHANGELOG.md (journal complet)
+depuis les releases de EchoStretch/kstuff-ng."""
+import hashlib, json, os, re, urllib.request
 
 UPSTREAM = os.environ.get("UPSTREAM", "EchoStretch/kstuff-ng")
 ASSET = os.environ.get("ASSET", "kstuff.elf")
 INCLUDE_PRERELEASE = os.environ.get("INCLUDE_PRERELEASE", "true").lower() == "true"
 OUT = os.environ.get("OUT", "kstuff-ng.json")
+CHANGELOG = os.environ.get("CHANGELOG", "CHANGELOG.md")
 LOCAL_RELEASES = os.environ.get("RELEASES_FILE")  # pour les tests hors ligne
+BRIEF_MAX = 150
+
+SKIP = re.compile(r"thanks|thank you|original source|contributors|full changelog|sha-?256|^#{1,6}\s", re.I)
 
 
 def get(url):
@@ -18,19 +23,60 @@ def get(url):
         return r.read()
 
 
+def brief(body):
+    """Note courte : les premiers points de la release, sans credits ni liens."""
+    items = []
+    for line in (body or "").replace("\r", "").splitlines():
+        line = line.strip()
+        if not line or SKIP.search(line):
+            continue
+        line = re.sub(r"^[\-\*•\U0001F539\s]+", "", line)          # puces / emoji
+        line = re.sub(r"^changelog:?\s*", "", line, flags=re.I)
+        line = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", line)            # [texte](url) -> texte
+        line = re.sub(r"\s*(,|-)?\s*(by|thanks to|thanks)\s+@[\w-]+", "", line, flags=re.I)
+        line = re.sub(r"@[\w-]+", "", line)
+        line = re.sub(r"[*_`]", "", line).strip(" .;:-")
+        if line:
+            items.append(line)
+    text = "; ".join(items)
+    if len(text) > BRIEF_MAX:
+        text = text[: BRIEF_MAX - 1].rsplit(" ", 1)[0].rstrip(";,. ") + "…"
+    return text
+
+
+def build_changelog(releases):
+    out = ["# Changelog", "",
+           f"Generated automatically from the releases of [{UPSTREAM}](https://github.com/{UPSTREAM}/releases).", ""]
+    for rel in releases:
+        date = (rel.get("published_at") or "")[:10]
+        tag = rel["tag_name"]
+        kind = " (pre-release)" if rel.get("prerelease") else ""
+        out += [f"## {tag}{kind} — {date}", ""]
+        body = re.sub(r"^#{1,6}\s", "### ", (rel.get("body") or "").strip(), flags=re.M)  # titres sous le ##
+        out += [body if body else "_No release notes._", "",
+                f"[Release page]({rel.get('html_url', f'https://github.com/{UPSTREAM}/releases/tag/{tag}')})", ""]
+    return "\n".join(out).rstrip() + "\n"
+
+
+def write_if_changed(path, new):
+    old = open(path).read() if os.path.exists(path) else ""
+    if new != old:
+        open(path, "w").write(new)
+        return True
+    return False
+
+
 def main():
     if LOCAL_RELEASES:
         releases = json.load(open(LOCAL_RELEASES))
     else:
         releases = json.loads(get(f"https://api.github.com/repos/{UPSTREAM}/releases"))
 
-    # ne pas se fier a l'ordre de l'API : on trie par date de publication
+    # ne pas se fier a l'ordre de l'API : tri par date de publication
     releases = sorted(releases, key=lambda r: r.get("published_at") or r.get("created_at") or "", reverse=True)
+    releases = [r for r in releases if not r.get("draft") and (INCLUDE_PRERELEASE or not r.get("prerelease"))]
+
     for rel in releases:
-        if rel.get("draft"):
-            continue
-        if rel.get("prerelease") and not INCLUDE_PRERELEASE:
-            continue
         asset = next((a for a in rel.get("assets", []) if a["name"] == ASSET), None)
         if asset:
             break
@@ -43,27 +89,26 @@ def main():
         digest = hashlib.sha256(get(url)).hexdigest()
 
     tag = rel["tag_name"]
-    desc = f"Kstuff-ng par EchoStretch ({tag}"
-    desc += ", pre-version)" if rel.get("prerelease") else ")"
+    desc = f"Kstuff-ng by EchoStretch ({tag}{', pre-release' if rel.get('prerelease') else ''}). Firmware 1.00-13.60."
+    note = brief(rel.get("body"))
+    if note:
+        desc += f" New in {tag}: {note}"
+
     data = {
         "name": "kstuff-ng",
         "payloads": [{
             "name": "kstuff-ng",
             "filename": ASSET,
             "url": url,
-            "description": desc + ". Firmware 1.00-13.60.",
+            "description": desc,
             "version": tag,
             "category": "Kernel Exploit",
             "checksum": digest,
         }],
     }
-    new = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
-    old = open(OUT).read() if os.path.exists(OUT) else ""
-    if new != old:
-        open(OUT, "w").write(new)
-        print("Mis a jour ->", tag)
-    else:
-        print("Deja a jour:", tag)
+    a = write_if_changed(OUT, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    b = write_if_changed(CHANGELOG, build_changelog(releases))
+    print("Updated ->" if (a or b) else "Already up to date:", tag)
 
 
 if __name__ == "__main__":
