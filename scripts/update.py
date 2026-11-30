@@ -24,7 +24,9 @@ def main():
     else:
         releases = json.loads(get(f"https://api.github.com/repos/{UPSTREAM}/releases"))
 
-    for rel in releases:  # l'API renvoie la plus recente en premier
+    # ne pas se fier a l'ordre de l'API : on trie par date de publication
+    releases = sorted(releases, key=lambda r: r.get("published_at") or r.get("created_at") or "", reverse=True)
+    for rel in releases:
         if rel.get("draft"):
             continue
         if rel.get("prerelease") and not INCLUDE_PRERELEASE:
