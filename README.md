@@ -82,6 +82,30 @@ You turn a locked box into a playground, and you do it in the open so the rest o
 
 ---
 
+## 🔗 Dev links
+
+| Dev | Profile |
+|---|---|
+| sleirsgoevy (original kstuff) | [github.com/sleirsgoevy](https://github.com/sleirsgoevy) |
+| EchoStretch (kstuff-ng) | [github.com/EchoStretch](https://github.com/EchoStretch) |
+| drakmor | [github.com/drakmor](https://github.com/drakmor) |
+| AsakuraFuuko | [github.com/AsakuraFuuko](https://github.com/AsakuraFuuko) |
+| ArkSama | [github.com/ArkSama](https://github.com/ArkSama) |
+| zecoxao | [github.com/zecoxao](https://github.com/zecoxao) |
+| flatz | [github.com/flatz](https://github.com/flatz) |
+| idlesauce | [github.com/idlesauce](https://github.com/idlesauce) |
+| buzzer-re | [github.com/buzzer-re](https://github.com/buzzer-re) |
+| Al-Azif | [github.com/Al-Azif](https://github.com/Al-Azif) |
+| PSBrew | [github.com/PSBrew](https://github.com/PSBrew) |
+| itsPLK (Payload Manager) | [github.com/itsPLK](https://github.com/itsPLK) |
+| ps5-payload-dev | [github.com/ps5-payload-dev](https://github.com/ps5-payload-dev) |
+| seregonwar (zftpd) | [github.com/seregonwar](https://github.com/seregonwar) |
+| LightningMods | [github.com/LightningMods](https://github.com/LightningMods) |
+
+**Projects:** [kstuff-ng](https://github.com/EchoStretch/kstuff-ng) · [kstuff-lite](https://github.com/EchoStretch/kstuff-lite) · [original kstuff source](https://github.com/sleirsgoevy/ps4jb-payloads/tree/bd-jb) · [PS5 Payload Manager](https://github.com/itsPLK/ps5-payload-manager) · [ShadowMountPlus](https://github.com/drakmor/ShadowMountPlus)
+
+---
+
 <div align="center">
 
 Made with ❤️ for the scene · Not affiliated with Sony Interactive Entertainment
