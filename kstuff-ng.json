@@ -4,10 +4,11 @@
     {
       "name": "kstuff-ng",
       "filename": "kstuff.elf",
-      "url": "https://github.com/EchoStretch/kstuff-ng/releases/download/v1.01/kstuff.elf",
-      "description": "Kstuff-ng par EchoStretch (v1.01, pre-version). Firmware 1.00-13.60.",
-      "version": "v1.01",
-      "category": "Kernel Exploit"
+      "url": "https://github.com/EchoStretch/kstuff-ng/releases/download/v1.00/kstuff.elf",
+      "description": "Kstuff-ng par EchoStretch (v1.00). Firmware 1.00-13.60.",
+      "version": "v1.00",
+      "category": "Kernel Exploit",
+      "checksum": "bcd6374418c96c1c52cee0bc2d1940e45d997e4ecd4f81ef032db65ca9aa195c"
     }
   ]
 }
