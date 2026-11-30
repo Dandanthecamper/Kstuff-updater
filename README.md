@@ -60,12 +60,13 @@ None of this exists without the people who spend their nights, weekends and pati
 reverse-engineering, debugging and sharing their work **for free**.
 
 - **sleirsgoevy**: author of the original **kstuff**, the foundation everything here is built on.
-- **EchoStretch**: for carrying it forward with **kstuff-ng** (and kstuff-lite / kstuff-toggle): new design, FPKG support, constant fixes and releases.
+- **EchoStretch**: for carrying it forward with **kstuff-ng** (and kstuff-lite / kstuff-toggle): the new kstuff-ng design, constant fixes and releases.
 - **itsPLK**: for **PS5 Payload Manager**, the tool that makes all of this one tap away.
 - **John Törnblom and the ps5-payload-dev crew**: the SDK, ELF loader and the many small servers the whole scene relies on.
 - **zecoxao, flatz, idlesauce, buzzer-re, Al-Azif, ArkSama, PSBrew**: contributors credited on the kstuff releases (offsets, syscall hooks, trophy support, PFS compression and more).
+- **AsakuraFuuko**: the FPKG support method for firmware 12.00–13.60 in **kstuff-ng**.
 - **etaHEN team**: **etaHEN**, the all-in-one homebrew enabler most of the scene runs on.
-- **drakmor**: major work on FPKG support, plus **ShadowMountPlus**, **nanoDNS**, **ftpsrv-drakmor** and the **kstuff-lite-dr** builds.
+- **drakmor**: integrated FPKG support (12.00–13.60) and the code cleanup in **kstuff-ng**, plus **ShadowMountPlus**, **nanoDNS**, **ftpsrv-drakmor** and the **kstuff-lite-dr** builds.
 - **seregonwar**: **zftpd**, a fast FTP server for the console.
 - **earthonion**: **garlic-savemgr**, the save manager.
 - **OpenSourcereR-dev**: **ps5debug-NG**, debugging tools for developers.
