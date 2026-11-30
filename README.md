@@ -1,12 +1,79 @@
-# Source kstuff-ng pour PS5 Payload Manager
+<div align="center">
 
-Le fichier `kstuff-ng.json` est regenere automatiquement (toutes les 6 h)
-depuis les releases de EchoStretch/kstuff-ng.
+# 🛰️ Kstuff-updater
 
-URL a coller dans Payload Manager (Reglages > Manage Sources > Add Source) :
+### A self-updating **PS5 Payload Manager** source for **kstuff-ng**
 
-    https://raw.githubusercontent.com/Dandanthecamper/kstuff-updater/main/kstuff-ng.json
+![auto-update](https://img.shields.io/badge/auto--update-every%206h-brightgreen)
+![format](https://img.shields.io/badge/format-Payload%20Manager%20JSON-blue)
+![upstream](https://img.shields.io/badge/upstream-EchoStretch%2Fkstuff--ng-purple)
 
-Le depot doit etre PUBLIC.
-Pour ne suivre que les versions stables : mets INCLUDE_PRERELEASE a "false"
-dans .github/workflows/update.yml.
+*Add one link. Get every new kstuff-ng release. Nothing else to do.*
+
+</div>
+
+---
+
+## ⚡ Quick start
+
+1. Open **PS5 Payload Manager** → **Settings** → **Manage Sources** → **Add Source**
+2. Paste this link and press **Add**:
+
+```
+https://raw.githubusercontent.com/Dandanthecamper/Kstuff-updater/main/kstuff-ng.json
+```
+
+3. `kstuff-ng` now shows up in your payload list (category **Kernel Exploit**).
+
+> The console needs internet access to reach GitHub. If adding the source fails, first try
+> the official test source `https://raw.githubusercontent.com/itsPLK/ps5-payload-manager/main/test_repo.json`
+> to check that your PS5 can reach GitHub at all.
+
+## 🔄 How the auto-update works
+
+```
+ EchoStretch/kstuff-ng ──(new release)──▶  GitHub Action (every 6 h)
+                                                   │
+                                  reads latest release + computes SHA-256
+                                                   │
+                                                   ▼
+                                           kstuff-ng.json  ──▶  Payload Manager
+```
+
+- `scripts/update.py` picks the newest release by publish date and rewrites `kstuff-ng.json`
+  (version, download URL, SHA-256 checksum).
+- `.github/workflows/update.yml` runs it every 6 hours, on demand, and on push, and commits only when something changed.
+- Want **stable releases only**? Set `INCLUDE_PRERELEASE` to `"false"` in the workflow file.
+
+## 📦 What this repo is (and isn't)
+
+This repository only hosts a small **JSON index**. It contains **no payload binaries**:
+the download link points straight to the official release of
+[EchoStretch/kstuff-ng](https://github.com/EchoStretch/kstuff-ng/releases).
+Use it only on hardware you own, and at your own risk.
+
+---
+
+## 💙 Thank you, scene devs
+
+None of this exists without the people who spend their nights, weekends and patience
+reverse-engineering, debugging and sharing their work **for free**.
+
+- **sleirsgoevy**: author of the original **kstuff**, the foundation everything here is built on.
+- **EchoStretch**: for carrying it forward with **kstuff-ng** (and kstuff-lite / kstuff-toggle): new design, FPKG support, constant fixes and releases.
+- **itsPLK**: for **PS5 Payload Manager**, the tool that makes all of this one tap away.
+- **John Törnblom and the ps5-payload-dev crew**: the SDK, ELF loader and the many small servers the whole scene relies on.
+- **Every researcher, exploit developer, tester, translator and documentation writer** in the PlayStation homebrew community: the ones who publish write-ups, report bugs, test on every firmware and answer the same question for the hundredth time.
+
+You turn a locked box into a playground, and you do it in the open so the rest of us can learn.
+**Thank you.** 🙏
+
+> *If your name or project belongs in this list, open an issue or a pull request and it will be added.*
+
+---
+
+<div align="center">
+
+Made with ❤️ for the scene · Not affiliated with Sony Interactive Entertainment
+
+</div>
