@@ -1,0 +1,13 @@
+{
+  "name": "kstuff-ng",
+  "payloads": [
+    {
+      "name": "kstuff-ng",
+      "filename": "kstuff.elf",
+      "url": "https://github.com/EchoStretch/kstuff-ng/releases/download/v1.01/kstuff.elf",
+      "description": "Kstuff-ng par EchoStretch (v1.01, pre-version). Firmware 1.00-13.60.",
+      "version": "v1.01",
+      "category": "Kernel Exploit"
+    }
+  ]
+}
