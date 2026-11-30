@@ -63,6 +63,12 @@ reverse-engineering, debugging and sharing their work **for free**.
 - **EchoStretch**: for carrying it forward with **kstuff-ng** (and kstuff-lite / kstuff-toggle): new design, FPKG support, constant fixes and releases.
 - **itsPLK**: for **PS5 Payload Manager**, the tool that makes all of this one tap away.
 - **John Törnblom and the ps5-payload-dev crew**: the SDK, ELF loader and the many small servers the whole scene relies on.
+- **etaHEN team**: **etaHEN**, the all-in-one homebrew enabler most of the scene runs on.
+- **drakmor**: **ShadowMountPlus**, **nanoDNS**, **ftpsrv-drakmor** and the **kstuff-lite-dr** builds.
+- **seregonwar**: **zftpd**, a fast FTP server for the console.
+- **earthonion**: **garlic-savemgr**, the save manager.
+- **OpenSourcereR-dev**: **ps5debug-NG**, debugging tools for developers.
+- **BestPig**: **BackPork**.
 - **Every researcher, exploit developer, tester, translator and documentation writer** in the PlayStation homebrew community: the ones who publish write-ups, report bugs, test on every firmware and answer the same question for the hundredth time.
 
 You turn a locked box into a playground, and you do it in the open so the rest of us can learn.
