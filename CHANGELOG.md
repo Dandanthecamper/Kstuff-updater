@@ -1,0 +1,40 @@
+# Changelog
+
+Generated automatically from the releases of [EchoStretch/kstuff-ng](https://github.com/EchoStretch/kstuff-ng/releases).
+
+## v1.01 (pre-release) — 2026-11-30
+
+**Kstuff-ng 1.01 Beta Supports Firmware 1.00-13.60**
+
+A huge thanks to @sleirsgoevy for the help and creating this project, and to @drakmor, @ArkSama, @AsakuraFuuko,  @zecoxao, @flatz, @idlesauce, @buzzer-re and @Al-Azif  and everyone else who contributed. Your work and support are greatly appreciated!
+
+🔹 Changelog
+- Improved FPKG installation reliability, including MDSR stabilization and GET_BACKTRACE response handling.
+- Fixed repeated FPKG installation attempts on 12.xx firmware.
+- Optimized PFS AES-XTS reads and HMAC processing.
+- Reduced repeated memory mappings during SELF loading and chained crypto requests.
+- Added automated release builds, CodeQL checks, and pinned crypto library submodules.
+
+
+
+📂 Original Source:
+[github.com/sleirsgoevy/ps4jb-payloads/tree/bd-jb](https://github.com/sleirsgoevy/ps4jb-payloads/tree/bd-jb)
+
+[Release page](https://github.com/EchoStretch/kstuff-ng/releases/tag/v1.01)
+
+## v1.00 — 2026-11-30
+
+**Kstuff-ng 1.00 Beta Supports Firmware 1.00-13.60**
+
+A huge thanks to @sleirsgoevy for the help and creating this project, and to @drakmor, @ArkSama, @AsakuraFuuko,  @zecoxao, @flatz, @idlesauce, @buzzer-re and @Al-Azif  and everyone else who contributed. Your work and support are greatly appreciated!
+
+🔹 Changelog
+New Kstuff-NG design by @EchoStretch
+FPKG support method for firmware 12.00–13.60 by @AsakuraFuuko
+Integrated FPKG support for firmware 12.00–13.60 by @drakmor
+Cleaned up code by @drakmor
+
+📂 Original Source:
+[github.com/sleirsgoevy/ps4jb-payloads/tree/bd-jb](https://github.com/sleirsgoevy/ps4jb-payloads/tree/bd-jb)
+
+[Release page](https://github.com/EchoStretch/kstuff-ng/releases/tag/v1.00)
