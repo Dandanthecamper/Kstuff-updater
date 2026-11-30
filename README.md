@@ -1,6 +1,8 @@
 <div align="center">
 
-# 🛰️ Kstuff-updater
+<img src="assets/icon.svg" width="128" alt="Kstuff-updater icon">
+
+# Kstuff-updater
 
 ### A self-updating **PS5 Payload Manager** source for **kstuff-ng**
 
