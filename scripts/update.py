@@ -26,7 +26,13 @@ def get(url):
 def brief(body):
     """Note courte : les premiers points de la release, sans credits ni liens."""
     items = []
-    for line in (body or "").replace("\r", "").splitlines():
+    lines = (body or "").replace("\r", "").splitlines()
+    # s'il y a une section "Changelog", on ne garde que ce qui la suit
+    idx = next((i for i, l in enumerate(lines) if re.search(r"changelog", l, re.I) and not re.search(r"full changelog", l, re.I)), None)
+    if idx is not None:
+        first = re.sub(r"^.*?changelog:?\s*", "", lines[idx], flags=re.I)
+        lines = ([first] if first.strip() else []) + lines[idx + 1:]
+    for line in lines:
         line = line.strip()
         if not line or SKIP.search(line):
             continue
