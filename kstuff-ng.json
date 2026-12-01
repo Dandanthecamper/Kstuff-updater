@@ -5,7 +5,7 @@
       "name": "kstuff-ng",
       "filename": "kstuff.elf",
       "url": "https://github.com/EchoStretch/kstuff-ng/releases/download/v1.01/kstuff.elf",
-      "description": "Kstuff-ng by EchoStretch (v1.01, pre-release). Firmware 1.00-13.60. New in v1.01: Improved FPKG installation reliability, including MDSR stabilization and GETBACKTRACE response handling; Fixed repeated FPKG installation attempts…",
+      "description": "Kstuff-ng by EchoStretch (v1.01). Firmware 1.00-13.60. New in v1.01: Improved FPKG installation reliability, including MDSR stabilization and GETBACKTRACE response handling; Fixed repeated FPKG installation attempts…",
       "version": "v1.01",
       "category": "Kernel Exploit",
       "checksum": "44eccc2eb8e7869f5d89bb0092970ba1ef9aa0a66f7d31c46c68ba533b69a44c"

@@ -2,7 +2,7 @@
 
 Generated automatically from the releases of [EchoStretch/kstuff-ng](https://github.com/EchoStretch/kstuff-ng/releases).
 
-## v1.01 (pre-release) — 2026-11-30
+## v1.01 — 2026-11-30
 
 **Kstuff-ng 1.01 Beta Supports Firmware 1.00-13.60**
 
