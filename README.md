@@ -34,7 +34,14 @@ https://raw.githubusercontent.com/Dandanthecamper/Kstuff-updater/main/kstuff-ng.
 ## 🆕 Latest version
 
 <!-- LATEST:START -->
-_Will be filled in automatically._
+**v1.02** · released 2026-12-02 · [Download kstuff.elf](https://github.com/EchoStretch/kstuff-ng/releases/download/v1.02/kstuff.elf) · [Release page](https://github.com/EchoStretch/kstuff-ng/releases/tag/v1.02)
+
+- Added Devkit/Testkit support
+- Fixed a regression in SELF launching from version 1.01
+
+SHA-256: `8c98e80dd2d8f36aadec31cfffc6cd11ca461e8fe5d12c14c4fc8d352d881b3c`
+
+_Updated automatically. Full history in [CHANGELOG.md](CHANGELOG.md)._
 <!-- LATEST:END -->
 
 ## 🔄 How the auto-update works
