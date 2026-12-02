@@ -8,6 +8,7 @@ ASSET = os.environ.get("ASSET", "kstuff.elf")
 INCLUDE_PRERELEASE = os.environ.get("INCLUDE_PRERELEASE", "true").lower() == "true"
 OUT = os.environ.get("OUT", "kstuff-ng.json")
 CHANGELOG = os.environ.get("CHANGELOG", "CHANGELOG.md")
+README = os.environ.get("README", "README.md")
 LOCAL_RELEASES = os.environ.get("RELEASES_FILE")  # pour les tests hors ligne
 BRIEF_MAX = 150
 
@@ -23,8 +24,8 @@ def get(url):
         return r.read()
 
 
-def brief(body):
-    """Note courte : les premiers points de la release, sans credits ni liens."""
+def brief_items(body):
+    """Points de la release, sans credits ni liens."""
     items = []
     lines = (body or "").replace("\r", "").splitlines()
     # s'il y a une section "Changelog", on ne garde que ce qui la suit
@@ -44,7 +45,12 @@ def brief(body):
         line = re.sub(r"[*_`]", "", line).strip(" .;:-")
         if line:
             items.append(line)
-    text = "; ".join(items)
+    return items
+
+
+def brief(body):
+    """Note courte pour le payload."""
+    text = "; ".join(brief_items(body))
     if len(text) > BRIEF_MAX:
         text = text[: BRIEF_MAX - 1].rsplit(" ", 1)[0].rstrip(";,. ") + "…"
     return text
@@ -62,6 +68,25 @@ def build_changelog(releases):
         out += [body if body else "_No release notes._", "",
                 f"[Release page]({rel.get('html_url', f'https://github.com/{UPSTREAM}/releases/tag/{tag}')})", ""]
     return "\n".join(out).rstrip() + "\n"
+
+
+def update_readme(rel, url, digest):
+    """Remplace le bloc entre les marqueurs LATEST du README par la derniere version."""
+    if not os.path.exists(README):
+        return False
+    text = open(README).read()
+    m = re.search(r"<!-- LATEST:START -->.*?<!-- LATEST:END -->", text, re.S)
+    if not m:
+        return False
+    tag = rel["tag_name"]
+    date = (rel.get("published_at") or "")[:10]
+    kind = " (pre-release)" if rel.get("prerelease") else ""
+    lines = [f"**{tag}{kind}** · released {date} · [Download kstuff.elf]({url}) · [Release page]({rel.get('html_url', '')})", ""]
+    for it in brief_items(rel.get("body")):
+        lines.append(f"- {it}")
+    lines += ["", f"SHA-256: `{digest}`", "", "_Updated automatically. Full history in [CHANGELOG.md](CHANGELOG.md)._"]
+    block = "<!-- LATEST:START -->\n" + "\n".join(lines) + "\n<!-- LATEST:END -->"
+    return write_if_changed(README, text[:m.start()] + block + text[m.end():])
 
 
 def write_if_changed(path, new):
@@ -114,7 +139,8 @@ def main():
     }
     a = write_if_changed(OUT, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
     b = write_if_changed(CHANGELOG, build_changelog(releases))
-    print("Updated ->" if (a or b) else "Already up to date:", tag)
+    c = update_readme(rel, url, digest)
+    print("Updated ->" if (a or b or c) else "Already up to date:", tag)
 
 
 if __name__ == "__main__":

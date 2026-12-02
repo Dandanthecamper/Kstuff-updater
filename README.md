@@ -31,6 +31,12 @@ https://raw.githubusercontent.com/Dandanthecamper/Kstuff-updater/main/kstuff-ng.
 > the official test source `https://raw.githubusercontent.com/itsPLK/ps5-payload-manager/main/test_repo.json`
 > to check that your PS5 can reach GitHub at all.
 
+## 🆕 Latest version
+
+<!-- LATEST:START -->
+_Will be filled in automatically._
+<!-- LATEST:END -->
+
 ## 🔄 How the auto-update works
 
 ```
