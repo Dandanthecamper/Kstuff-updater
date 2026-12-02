@@ -11,7 +11,7 @@ CHANGELOG = os.environ.get("CHANGELOG", "CHANGELOG.md")
 LOCAL_RELEASES = os.environ.get("RELEASES_FILE")  # pour les tests hors ligne
 BRIEF_MAX = 150
 
-SKIP = re.compile(r"thanks|thank you|original source|contributors|full changelog|sha-?256|^#{1,6}\s", re.I)
+SKIP = re.compile(r"github\.com|https?://|thanks|thank you|original source|contributors|full changelog|sha-?256|^#{1,6}\s", re.I)
 
 
 def get(url):
