@@ -34,7 +34,7 @@ https://raw.githubusercontent.com/Dandanthecamper/Kstuff-updater/main/kstuff-ng.
 ## 🔄 How the auto-update works
 
 ```
- EchoStretch/kstuff-ng ──(new release)──▶  GitHub Action (every 6 h)
+ EchoStretch/kstuff-ng ──(new release)──▶  GitHub Action (every hour)
                                                    │
                                   reads latest release + computes SHA-256
                                                    │
@@ -44,7 +44,7 @@ https://raw.githubusercontent.com/Dandanthecamper/Kstuff-updater/main/kstuff-ng.
 
 - `scripts/update.py` picks the newest release by publish date and rewrites `kstuff-ng.json`
   (version, download URL, SHA-256 checksum).
-- `.github/workflows/update.yml` runs it every 6 hours, on demand, and on push, and commits only when something changed.
+- `.github/workflows/update.yml` runs it every hour (best effort), on demand, and on push, and commits only when something changed.
 - Want **stable releases only**? Set `INCLUDE_PRERELEASE` to `"false"` in the workflow file.
 
 ## 📦 What this repo is (and isn't)
