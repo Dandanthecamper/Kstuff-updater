@@ -2,6 +2,21 @@
 
 Generated automatically from the releases of [EchoStretch/kstuff-ng](https://github.com/EchoStretch/kstuff-ng/releases).
 
+## v1.02 — 2026-12-02
+
+**Kstuff-ng 1.02 Beta Supports Firmware 1.00-13.60**
+
+A huge thanks to @sleirsgoevy for the help and creating this project, and to @drakmor, @ArkSama, @AsakuraFuuko,  @zecoxao, @flatz, @idlesauce, @buzzer-re and @Al-Azif  and everyone else who contributed. Your work and support are greatly appreciated!
+
+🔹 Changelog
+- Added Devkit/Testkit support
+- Fixed a regression in SELF launching from version 1.01
+
+📂 Original Source:
+[github.com/sleirsgoevy/ps4jb-payloads/tree/bd-jb](https://github.com/sleirsgoevy/ps4jb-payloads/tree/bd-jb)
+
+[Release page](https://github.com/EchoStretch/kstuff-ng/releases/tag/v1.02)
+
 ## v1.01 — 2026-11-30
 
 **Kstuff-ng 1.01 Beta Supports Firmware 1.00-13.60**
