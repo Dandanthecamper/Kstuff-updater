@@ -5,7 +5,7 @@
       "name": "kstuff-ng",
       "filename": "kstuff.elf",
       "url": "https://github.com/EchoStretch/kstuff-ng/releases/download/v1.02/kstuff.elf",
-      "description": "Kstuff-ng by EchoStretch (v1.02). Firmware 1.00-13.60. New in v1.02: Added Devkit/Testkit support; Fixed a regression in SELF launching from version 1.01; github.com/sleirsgoevy/ps4jb-payloads/tree/bd-jb",
+      "description": "Kstuff-ng by EchoStretch (v1.02). Firmware 1.00-13.60. New in v1.02: Added Devkit/Testkit support; Fixed a regression in SELF launching from version 1.01",
       "version": "v1.02",
       "category": "Kernel Exploit",
       "checksum": "8c98e80dd2d8f36aadec31cfffc6cd11ca461e8fe5d12c14c4fc8d352d881b3c"
