@@ -3,6 +3,7 @@ name: Mise a jour du source JSON
 on:
   schedule:
     - cron: "23 * * * *"       # toutes les heures (GitHub peut retarder ou sauter certains passages)
+    - cron: "53 * * * *"       # 2e passage par heure : GitHub saute parfois des executions
   workflow_dispatch: {}       # bouton "Run workflow" manuel
   push:
     paths: ["scripts/update.py", ".github/workflows/update.yml"]
