@@ -36,8 +36,6 @@ https://raw.githubusercontent.com/Dandanthecamper/Kstuff-updater/main/kstuff-ng.
 <!-- LATEST:START -->
 **v1.03** · released 2026-12-03 · [Download kstuff.elf](https://github.com/EchoStretch/kstuff-ng/releases/download/v1.03/kstuff.elf) · [Release page](https://github.com/EchoStretch/kstuff-ng/releases/tag/v1.03)
 
-- Supports Firmware 1.00-13.60
-- Changes since v1.02
 - Improved FPKG installation reliability: retry the bootstrap on the other A53 lane and, when both lanes run the stock handler, retry the full installation cycle
 - Use the GETBACKTRACE dispatch table for the 11.60+ FPKG bootstrap
 - Retry ShellUI patches as the process and trophy libraries become ready, and improve the bounded ShellCore patch scan on DevKit and TestKit
