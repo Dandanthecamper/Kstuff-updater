@@ -2,6 +2,28 @@
 
 Generated automatically from the releases of [EchoStretch/kstuff-ng](https://github.com/EchoStretch/kstuff-ng/releases).
 
+## v1.03 — 2026-12-03
+
+### Kstuff-ng 1.03 Beta
+**Supports Firmware 1.00-13.60**
+
+A huge thanks to @sleirsgoevy for the help and creating this project, and to @drakmor, @ArkSama, @AsakuraFuuko,  @zecoxao, @flatz, @idlesauce, @buzzer-re and @Al-Azif  and everyone else who contributed. Your work and support are greatly appreciated!
+
+**Changes since v1.02:**
+- Improved FPKG installation reliability: retry the bootstrap on the other A53 lane and, when both lanes run the stock handler, retry the full installation cycle.
+- Use the GET_BACKTRACE dispatch table for the 11.60+ FPKG bootstrap.
+- Fix A53 D-cache invalidation so the worker also reads the final cache line of its request. Thanks to @Pharaoh2k for [PR #24](https://github.com/EchoStretch/kstuff-ng/pull/24).
+- Prevent duplicate FPKG scope and plaintext latch slots for the same thread. Thanks to @Pharaoh2k for [PR #26](https://github.com/EchoStretch/kstuff-ng/pull/26).
+- Return EFAULT when remote syscall preparation fails after resolution. Thanks to @Pharaoh2k for [PR #25](https://github.com/EchoStretch/kstuff-ng/pull/25).
+- Retry ShellUI patches as the process and trophy libraries become ready, and improve the bounded ShellCore patch scan on DevKit and TestKit.
+- Remove unused folder and image mounting code.
+
+
+📂 Original Source:
+[github.com/sleirsgoevy/ps4jb-payloads/tree/bd-jb](https://github.com/sleirsgoevy/ps4jb-payloads/tree/bd-jb)
+
+[Release page](https://github.com/EchoStretch/kstuff-ng/releases/tag/v1.03)
+
 ## v1.02 — 2026-12-02
 
 **Kstuff-ng 1.02 Beta Supports Firmware 1.00-13.60**

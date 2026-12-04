@@ -34,12 +34,16 @@ https://raw.githubusercontent.com/Dandanthecamper/Kstuff-updater/main/kstuff-ng.
 ## 🆕 Latest version
 
 <!-- LATEST:START -->
-**v1.02** · released 2026-12-02 · [Download kstuff.elf](https://github.com/EchoStretch/kstuff-ng/releases/download/v1.02/kstuff.elf) · [Release page](https://github.com/EchoStretch/kstuff-ng/releases/tag/v1.02)
+**v1.03** · released 2026-12-03 · [Download kstuff.elf](https://github.com/EchoStretch/kstuff-ng/releases/download/v1.03/kstuff.elf) · [Release page](https://github.com/EchoStretch/kstuff-ng/releases/tag/v1.03)
 
-- Added Devkit/Testkit support
-- Fixed a regression in SELF launching from version 1.01
+- Supports Firmware 1.00-13.60
+- Changes since v1.02
+- Improved FPKG installation reliability: retry the bootstrap on the other A53 lane and, when both lanes run the stock handler, retry the full installation cycle
+- Use the GETBACKTRACE dispatch table for the 11.60+ FPKG bootstrap
+- Retry ShellUI patches as the process and trophy libraries become ready, and improve the bounded ShellCore patch scan on DevKit and TestKit
+- Remove unused folder and image mounting code
 
-SHA-256: `8c98e80dd2d8f36aadec31cfffc6cd11ca461e8fe5d12c14c4fc8d352d881b3c`
+SHA-256: `f14010100ae5eff5c198f28e66cbe93e5f00c6fc3a276036025ea1e414e3c701`
 
 _Updated automatically. Full history in [CHANGELOG.md](CHANGELOG.md)._
 <!-- LATEST:END -->
