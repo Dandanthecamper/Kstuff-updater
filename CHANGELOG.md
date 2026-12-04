@@ -2,6 +2,29 @@
 
 Generated automatically from the releases of [EchoStretch/kstuff-ng](https://github.com/EchoStretch/kstuff-ng/releases).
 
+## v1.04 — 2026-12-04
+
+### Kstuff-NG 1.04 Beta
+**Supports Firmware 1.00-13.60**
+
+A huge thanks to @sleirsgoevy for the help and creating this project, and to @drakmor, @ArkSama, @AsakuraFuuko,  @zecoxao, @flatz, @idlesauce, @buzzer-re and @Al-Azif  and everyone else who contributed. Your work and support are greatly appreciated!
+
+**Changes since v1.03:**
+
+- Faster startup and FPKG patch installation.
+- Fixed a kernel panic that could occur when launching a kstuff (Thanks to @Pharaoh2k). 
+- Improved stability during rest mode, game loading, and ShellUI patching.
+- Fixed occasional app.db patch failures.
+- Hardened SELF, RIF, and legacy EEKPFS handling with additional bounds checks.
+- Removed unused debugger code and disabled pre-worker A53 reads; improved build reliability and diagnostics.
+
+Recommended startup sequence for maximum loading speed: kstuff-ng -> shadowmountplus -> nanodns -> ftpsrv
+
+📂 Original Source:
+[github.com/sleirsgoevy/ps4jb-payloads/tree/bd-jb](https://github.com/sleirsgoevy/ps4jb-payloads/tree/bd-jb)
+
+[Release page](https://github.com/EchoStretch/kstuff-ng/releases/tag/v1.04)
+
 ## v1.03 — 2026-12-03
 
 ### Kstuff-ng 1.03 Beta

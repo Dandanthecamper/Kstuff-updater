@@ -34,14 +34,16 @@ https://raw.githubusercontent.com/Dandanthecamper/Kstuff-updater/main/kstuff-ng.
 ## 🆕 Latest version
 
 <!-- LATEST:START -->
-**v1.03** · released 2026-12-03 · [Download kstuff.elf](https://github.com/EchoStretch/kstuff-ng/releases/download/v1.03/kstuff.elf) · [Release page](https://github.com/EchoStretch/kstuff-ng/releases/tag/v1.03)
+**v1.04** · released 2026-12-04 · [Download kstuff.elf](https://github.com/EchoStretch/kstuff-ng/releases/download/v1.04/kstuff.elf) · [Release page](https://github.com/EchoStretch/kstuff-ng/releases/tag/v1.04)
 
-- Improved FPKG installation reliability: retry the bootstrap on the other A53 lane and, when both lanes run the stock handler, retry the full installation cycle
-- Use the GETBACKTRACE dispatch table for the 11.60+ FPKG bootstrap
-- Retry ShellUI patches as the process and trophy libraries become ready, and improve the bounded ShellCore patch scan on DevKit and TestKit
-- Remove unused folder and image mounting code
+- Faster startup and FPKG patch installation
+- Improved stability during rest mode, game loading, and ShellUI patching
+- Fixed occasional app.db patch failures
+- Hardened SELF, RIF, and legacy EEKPFS handling with additional bounds checks
+- Removed unused debugger code and disabled pre-worker A53 reads; improved build reliability and diagnostics
+- Recommended startup sequence for maximum loading speed: kstuff-ng -> shadowmountplus -> nanodns -> ftpsrv
 
-SHA-256: `f14010100ae5eff5c198f28e66cbe93e5f00c6fc3a276036025ea1e414e3c701`
+SHA-256: `e026e08c000faba8a9efc22e37380f689f4978133ed2bfaff7f2f7d863bb0d00`
 
 _Updated automatically. Full history in [CHANGELOG.md](CHANGELOG.md)._
 <!-- LATEST:END -->
