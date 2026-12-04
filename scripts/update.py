@@ -43,7 +43,7 @@ def brief_items(body):
         line = re.sub(r"\s*(,|-)?\s*(by|thanks to|thanks)\s+@[\w-]+", "", line, flags=re.I)
         line = re.sub(r"@[\w-]+", "", line)
         line = re.sub(r"[*_`]", "", line).strip(" .;:-")
-        if line:
+        if line and not re.match(r"(changes since|supports firmware|what.?s (changed|new)|kstuff-ng [\d.]+ ?(beta)?)", line, re.I):
             items.append(line)
     return items
 
