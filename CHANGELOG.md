@@ -11,7 +11,7 @@ A huge thanks to @sleirsgoevy for the help and creating this project, and to @dr
 
 **Changes since v1.03:**
 
-- Faster startup and FPKG patch installation.
+- Faster startup and FPKG patch installation  (Thanks to @Pharaoh2k).
 - Fixed a kernel panic that could occur when launching a kstuff (Thanks to @Pharaoh2k). 
 - Improved stability during rest mode, game loading, and ShellUI patching.
 - Fixed occasional app.db patch failures.

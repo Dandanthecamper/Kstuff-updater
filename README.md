@@ -36,7 +36,6 @@ https://raw.githubusercontent.com/Dandanthecamper/Kstuff-updater/main/kstuff-ng.
 <!-- LATEST:START -->
 **v1.04** · released 2026-12-04 · [Download kstuff.elf](https://github.com/EchoStretch/kstuff-ng/releases/download/v1.04/kstuff.elf) · [Release page](https://github.com/EchoStretch/kstuff-ng/releases/tag/v1.04)
 
-- Faster startup and FPKG patch installation
 - Improved stability during rest mode, game loading, and ShellUI patching
 - Fixed occasional app.db patch failures
 - Hardened SELF, RIF, and legacy EEKPFS handling with additional bounds checks
