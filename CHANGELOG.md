@@ -2,6 +2,29 @@
 
 Generated automatically from the releases of [EchoStretch/kstuff-ng](https://github.com/EchoStretch/kstuff-ng/releases).
 
+## v1.05 — 2026-12-16
+
+**Supports Firmware 1.00-13.60**
+
+A huge thanks to @sleirsgoevy for the help and creating this project, and to @drakmor, @Pharaoh2k, @ArkSama, @AsakuraFuuko, @zecoxao, @flatz, @idlesauce, @buzzer-re and @Al-Azif and everyone else who contributed. Your work and support are greatly appreciated!
+
+**Changes since v1.04:**
+
+- Significantly reduced background CPU overhead during normal system use and game launches by pre-filtering ShellCore NPDRM ioctl hooks and caching the active firmware profile per CPU, verified on FW 4.03 and 13.60 (Thanks to @Pharaoh2k).
+- Fixed a rare CPU hang that could occur when a thread entered UELF with a pending floating-point exception (Thanks to @Pharaoh2k).
+- Improved Rest Mode stability by handling standby resume states cleanly and rolling back suspend hooks if sleep preparation fails (Thanks to @Pharaoh2k).
+- Hardened PS5 FPKG patching, plaintext mounting, fake-key handling, and FSELF verification for more reliable game loading (Thanks to @Pharaoh2k).
+- Improved ShellUI patching safety and reduced idle background polling when ShellUI is already patched (Thanks to @Pharaoh2k).
+- Fixed internal syscall lookup, debug-register cleanup, diagnostic snapshot bounds checks, and incremental build dependencies (Thanks to @Pharaoh2k).
+
+Recommended startup sequence for maximum loading speed: kstuff-ng -> *shadowmountplus -> nanodns -> ftpsrv
+*Use shadowmountplus only if needed.
+
+📂 Original Source:
+[github.com/sleirsgoevy/ps4jb-payloads/tree/bd-jb](https://github.com/sleirsgoevy/ps4jb-payloads/tree/bd-jb)
+
+[Release page](https://github.com/EchoStretch/kstuff-ng/releases/tag/v1.05)
+
 ## v1.04 — 2026-12-04
 
 ### Kstuff-NG 1.04 Beta

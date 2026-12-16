@@ -34,15 +34,12 @@ https://raw.githubusercontent.com/Dandanthecamper/Kstuff-updater/main/kstuff-ng.
 ## 🆕 Latest version
 
 <!-- LATEST:START -->
-**v1.04** · released 2026-12-04 · [Download kstuff.elf](https://github.com/EchoStretch/kstuff-ng/releases/download/v1.04/kstuff.elf) · [Release page](https://github.com/EchoStretch/kstuff-ng/releases/tag/v1.04)
+**v1.05** · released 2026-12-16 · [Download kstuff.elf](https://github.com/EchoStretch/kstuff-ng/releases/download/v1.05/kstuff.elf) · [Release page](https://github.com/EchoStretch/kstuff-ng/releases/tag/v1.05)
 
-- Improved stability during rest mode, game loading, and ShellUI patching
-- Fixed occasional app.db patch failures
-- Hardened SELF, RIF, and legacy EEKPFS handling with additional bounds checks
-- Removed unused debugger code and disabled pre-worker A53 reads; improved build reliability and diagnostics
 - Recommended startup sequence for maximum loading speed: kstuff-ng -> shadowmountplus -> nanodns -> ftpsrv
+- Use shadowmountplus only if needed
 
-SHA-256: `e026e08c000faba8a9efc22e37380f689f4978133ed2bfaff7f2f7d863bb0d00`
+SHA-256: `9eaf97eb17fe570ae8d30d553ff4b980252304ee06826070a5c565245e20bdcf`
 
 _Updated automatically. Full history in [CHANGELOG.md](CHANGELOG.md)._
 <!-- LATEST:END -->
