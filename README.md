@@ -37,7 +37,7 @@ https://raw.githubusercontent.com/Dandanthecamper/Kstuff-updater/main/kstuff-ng.
 **v1.05** · released 2026-12-16 · [Download kstuff.elf](https://github.com/EchoStretch/kstuff-ng/releases/download/v1.05/kstuff.elf) · [Release page](https://github.com/EchoStretch/kstuff-ng/releases/tag/v1.05)
 
 - Recommended startup sequence for maximum loading speed: kstuff-ng -> shadowmountplus -> nanodns -> ftpsrv
-- Use shadowmountplus only if needed
+- Use shadowmountplus only if needed (unnecessary for FPKGs, for example)
 
 SHA-256: `9eaf97eb17fe570ae8d30d553ff4b980252304ee06826070a5c565245e20bdcf`
 

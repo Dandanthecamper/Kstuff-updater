@@ -18,7 +18,7 @@ A huge thanks to @sleirsgoevy for the help and creating this project, and to @dr
 - Fixed internal syscall lookup, debug-register cleanup, diagnostic snapshot bounds checks, and incremental build dependencies (Thanks to @Pharaoh2k).
 
 Recommended startup sequence for maximum loading speed: kstuff-ng -> *shadowmountplus -> nanodns -> ftpsrv
-*Use shadowmountplus only if needed.
+*Use shadowmountplus only if needed (unnecessary for FPKGs, for example).
 
 📂 Original Source:
 [github.com/sleirsgoevy/ps4jb-payloads/tree/bd-jb](https://github.com/sleirsgoevy/ps4jb-payloads/tree/bd-jb)
