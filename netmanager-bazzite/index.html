@@ -89,14 +89,14 @@ function sz(b){var u=['B','KB','MB','GB','TB'],i=0;while(b>=1024&&i<4){b/=1024;i
 function drawList(){
  $('list').innerHTML=S.devs.map(function(d){return '<div class="ad'+(d.dev==S.cur?' sel':'')+'" onclick="pick(\''+esc(d.dev)+'\')"><span class="dot" style="background:'+(d.on?'var(--ok)':'var(--bd)')+'"></span><div><div style="font-weight:500">'+esc(d.dev)+'</div><small>'+esc(d.on?(d.ip[0]||'connected'):d.state)+' - '+esc(d.type)+'</small></div></div>'}).join('')||'<small>No adapters found</small>'}
 function pick(d){S.cur=d;if(S.tab=='Wi-Fi scan'&&cur().type!='wifi')S.tab='Overview';drawList();render(true)}
-function setTab(t){S.tab=t;render(true);if(t=='Profiles')loadProfiles();if(t=='Admin')loadAdmin();if(t=='Combine')loadBal()}
-var TABS=['Overview','IP and DNS','Priority','Combine','Wi-Fi scan','Share','Profiles','Admin'];
+function setTab(t){S.tab=t;render(true);if(t=='Profiles')loadProfiles();if(t=='Admin')loadAdmin();if(t=='Combine')loadBal();if(t=='Speed')loadSpeed()}
+var TABS=['Overview','IP and DNS','Priority','Combine','Speed','Wi-Fi scan','Share','Profiles','Admin'];
 function render(){
  var d=cur();
  $('tabs').innerHTML=TABS.map(function(t){if(t=='Wi-Fi scan'&&(!d||d.type!='wifi'))return'';return'<button class="'+(t==S.tab?'on':'')+'" onclick="setTab(\''+t+'\')">'+t+'</button>'}).join('');
- if(!d&&['Admin','Profiles','Combine'].indexOf(S.tab)<0){$('head').innerHTML='';$('pane').innerHTML='<small>No adapter selected.</small>';return}
- $('head').innerHTML=(d&&['Admin','Profiles','Combine'].indexOf(S.tab)<0)?'<div class="row" style="border:0;padding-top:0"><div><b style="font-weight:500;font-size:17px">'+esc(d.dev)+'</b><br><small>'+esc(d.mac)+' - '+esc(d.type)+(d.conn?' - profile: '+esc(d.conn):'')+'</small></div><div class="sw'+(d.on?' on':'')+'" onclick="togglePower()" title="Enable or disable"><i></i></div></div>':'';
- var f={'Overview':vOverview,'IP and DNS':vIp,'Priority':vPrio,'Combine':vCombine,'Wi-Fi scan':vWifi,'Share':vShare,'Profiles':vProfiles,'Admin':vAdmin}[S.tab];
+ if(!d&&['Admin','Profiles','Combine','Speed'].indexOf(S.tab)<0){$('head').innerHTML='';$('pane').innerHTML='<small>No adapter selected.</small>';return}
+ $('head').innerHTML=(d&&['Admin','Profiles','Combine','Speed'].indexOf(S.tab)<0)?'<div class="row" style="border:0;padding-top:0"><div><b style="font-weight:500;font-size:17px">'+esc(d.dev)+'</b><br><small>'+esc(d.mac)+' - '+esc(d.type)+(d.conn?' - profile: '+esc(d.conn):'')+'</small></div><div class="sw'+(d.on?' on':'')+'" onclick="togglePower()" title="Enable or disable"><i></i></div></div>':'';
+ var f={'Overview':vOverview,'IP and DNS':vIp,'Priority':vPrio,'Combine':vCombine,'Speed':vSpeed,'Wi-Fi scan':vWifi,'Share':vShare,'Profiles':vProfiles,'Admin':vAdmin}[S.tab];
  var keep=document.activeElement&&document.activeElement.id;
  $('pane').innerHTML=f(d);
  if(keep&&$(keep))try{$(keep).focus()}catch(e){}}
@@ -200,5 +200,41 @@ function fdDraw(j){var pb=$('fpb');if(!pb)return;var tot=j.total||0,cols=['var(-
  var now=Date.now(),sp=0;if(fdPrev&&j.done>=fdPrev.d)sp=(j.done-fdPrev.d)/((now-fdPrev.t)/1000);fdPrev={d:j.done,t:now};
  var txt={idle:'Idle. Saved to Downloads/NetManager.',starting:'Contacting the server...',running:'Downloading '+esc(j.name)+' ('+sz(j.done)+' of '+(tot?sz(tot):'?')+')'+(j.ranged===false?' - single link only (server has no range support)':''),done:'Done: '+esc(j.path),error:'Failed: '+esc(j.error),cancelled:'Cancelled'}[j.state]||'';
  $('fst').innerHTML=txt;$('fsp').textContent=j.state=='running'?spd(sp):(tot&&j.state=='done'?'100%':'');if(j.state=='error')$('fer').textContent=j.error}
+
+S.sp={st:{state:'idle'},hist:[],pick:''};
+function ago(t){var d=new Date(t*1000);return d.toLocaleDateString()+' '+d.toLocaleTimeString().slice(0,5)}
+async function loadSpeed(){try{S.sp.hist=(await api('/api/speed/history')).h;S.sp.st=await api('/api/speed/status');render(true);if(S.sp.st.state=='running')spLoop()}catch(e){}}
+function spOpts(){var e=elig(),o=e.map(function(d){return{k:d.dev,l:d.dev+' ('+d.type+')'}});if(e.length>=2)o.push({k:'__both',l:'Both combined ('+S.comb.sel.join(' + ')+')'});return o}
+function vSpeed(){
+ var e=elig();if(!e.length)return '<small>No connected adapter with an IP address.</small>';
+ if(!S.sp.pick)S.sp.pick=e[0].dev;
+ var o=spOpts().map(function(x){return '<option value="'+esc(x.k)+'"'+(x.k==S.sp.pick?' selected':'')+'>'+esc(x.l)+'</option>'}).join('');
+ var run=S.sp.st.state=='running';
+ var h=S.sp.hist.slice(0,8).map(function(r){return '<div class="row"><span>'+ago(r.t)+' - '+esc(r.label)+'</span><span><b style="font-weight:600">'+r.dl+'</b> down / <b style="font-weight:600">'+r.ul+'</b> up / '+r.ping+' ms</span></div>'}).join('')||'<small>No tests yet.</small>';
+ return '<div class="card" style="background:rgba(255,255,255,.03);margin-bottom:14px"><div class="row" style="border:0"><b style="font-weight:600">Speed test</b><span><select id="spsel" onchange="S.sp.pick=this.value">'+o+'</select> <button class="pri" onclick="spStart(false)">Start test</button> <button onclick="act(\'/api/speed/cancel\',{})">Stop</button></span></div>'
+ +'<svg viewBox="0 0 300 165" width="100%" style="max-width:360px;display:block;margin:0 auto" role="img" aria-label="Speed gauge"><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#35e0ff"/><stop offset="1" stop-color="#9b6bff"/></linearGradient></defs><path d="M30 140 A120 120 0 0 1 270 140" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="14" stroke-linecap="round"/><path id="sparc" d="M30 140 A120 120 0 0 1 270 140" fill="none" stroke="url(#gg)" stroke-width="14" stroke-linecap="round" stroke-dasharray="377" stroke-dashoffset="377" style="transition:stroke-dashoffset .3s"/><text id="spval" x="150" y="118" text-anchor="middle" font-size="36" font-weight="600" fill="#eaf0ff">0</text><text id="spph" x="150" y="142" text-anchor="middle" font-size="13" fill="#8f9bc4">Mb/s - ready</text></svg>'
+ +'<div class="grid"><div class="m"><span>Ping</span><b id="spp">-</b></div><div class="m"><span>Jitter</span><b id="spj">-</b></div><div class="m"><span>Download</span><b id="spd">-</b></div><div class="m"><span>Upload</span><b id="spu">-</b></div></div>'
+ +'<small>A test uses about 100 to 150 MB per adapter (Cloudflare). Each adapter is tested through its own link.</small></div>'
+ +'<div class="card" style="background:rgba(255,255,255,.03);margin-bottom:14px"><div class="row" style="border:0"><b style="font-weight:600">Full comparison</b><button onclick="spStart(true)">Test A, B, then both</button></div><div id="spcmp"><small>Shows the real gain from combining your two links ('+esc(S.comb.sel.join(' + ')||'pick two adapters in Combine')+').</small></div></div>'
+ +'<div class="card" style="background:rgba(255,255,255,.03)"><div class="row" style="border:0"><b style="font-weight:600">History</b><button onclick="act(\'/api/speed/clear\',{}).then(loadSpeed)">Clear</button></div>'+h+'</div>'}
+function spStart(cmp){fixSel();var devs;
+ if(cmp){devs=S.comb.sel;if(devs.length!=2){say('Pick two adapters in the Combine tab first',true);return}}
+ else{var p=S.sp.pick;devs=p=='__both'?S.comb.sel:[p];if(!devs.length||(p=='__both'&&devs.length!=2)){say('Pick two adapters in the Combine tab first',true);return}}
+ act('/api/speed/start',{devs:devs,compare:cmp}).then(function(){S.sp.st={state:'running'};spLoop()})}
+var spT=null;
+function spLoop(){if(spT)return;spT=setInterval(async function(){
+ if(S.tab!='Speed'){clearInterval(spT);spT=null;return}
+ try{var j=await api('/api/speed/status');S.sp.st=j;spDraw(j);if(j.state!='running'){clearInterval(spT);spT=null;S.sp.hist=(await api('/api/speed/history')).h;render(true);spDraw(j)}}catch(e){}},500)}
+function gscale(v){return v<=50?50:v<=100?100:v<=250?250:v<=500?500:v<=1000?1000:v<=2500?2500:10000}
+function spDraw(j){var a=$('sparc');if(!a)return;var v=j.state=='running'?j.cur:0;
+ var last=j.res&&j.res.length?j.res[j.res.length-1]:null;
+ if(j.state!='running'&&last)v=j.phase=='done'?last.dl:0;
+ a.style.strokeDashoffset=377*(1-Math.min(1,v/gscale(Math.max(v,last?last.dl:0))));
+ $('spval').textContent=Math.round(v);
+ $('spph').textContent='Mb/s - '+(j.state=='running'?(j.phase+(j.label?' ('+j.label+')':'')):j.state=='error'?'failed':'done');
+ if(last){$('spp').textContent=last.ping+' ms';$('spj').textContent=last.jitter+' ms';$('spd').textContent=last.dl+' Mb/s';$('spu').textContent=last.ul+' Mb/s'}
+ if(j.state=='error')say(j.error,true);
+ if(j.plan&&j.plan.length==3&&j.res.length==3){var r=j.res,mx=Math.max(r[0].dl,r[1].dl,r[2].dl),best=Math.max(r[0].dl,r[1].dl),gain=Math.round((r[2].dl/best-1)*100),cols=['var(--ac)','var(--ac2)','var(--ok)'];
+  $('spcmp').innerHTML=r.map(function(x,i){return '<div style="margin:8px 0">'+esc(x.label)+' <b style="font-weight:600">'+x.dl+' Mb/s</b> <small>up '+x.ul+'</small><div class="pbar" style="height:9px"><i style="width:'+(x.dl/mx*100)+'%;background:'+cols[i]+'"></i></div></div>'}).join('')+'<div style="margin-top:8px"><b class="'+(gain>=0?'good':'err')+'" style="font-weight:600">'+(gain>=0?'+':'')+gain+'% vs the best single link</b></div>'}}
 init();
 </script></body></html>

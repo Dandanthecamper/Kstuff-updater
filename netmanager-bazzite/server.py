@@ -671,12 +671,194 @@ def fd_status():
     return {k: j[k] for k in ("state", "name", "path", "total", "done", "per", "error", "started", "ranged", "conns")}
 
 
+# ---------------- Speed test (Cloudflare endpoints, forced through chosen adapters) ----------------
+SPEED_HOST = os.environ.get("NM_SPEED_HOST", "speed.cloudflare.com")
+SPEED_PORT = int(os.environ.get("NM_SPEED_PORT", "443"))
+SPEED_FILE = os.path.join(CFG_DIR, "speed_history.json")
+SPEED = {"state": "idle"}
+SPEED_LOCK = threading.Lock()
+DL_SECS, UL_SECS, RAMP = 8.0, 6.0, 1.5
+
+
+def sp_conn(dev):
+    return BoundConn(SPEED_HOST, SPEED_PORT, dev, SPEED_PORT == 443, timeout=15)
+
+
+def sp_ping(dev, n=10):
+    c = sp_conn(dev)
+    ts = []
+    try:
+        for _ in range(n + 1):
+            t = time.perf_counter()
+            c.request("GET", "/__down?bytes=0", headers={"User-Agent": UA})
+            r = c.getresponse()
+            r.read()
+            ts.append((time.perf_counter() - t) * 1000)
+    finally:
+        c.close()
+    ts = ts[1:]
+    srt = sorted(ts)
+    jit = sum(abs(ts[i] - ts[i - 1]) for i in range(1, len(ts))) / max(1, len(ts) - 1)
+    return srt[len(srt) // 2], jit
+
+
+def sp_phase(j, devs, secs, kind):
+    conns = 4 * len(devs)
+    total = [0]
+    lk = threading.Lock()
+    t0 = time.perf_counter()
+    end = t0 + secs
+    chunk = os.urandom(512 * 1024)
+    errs = []
+
+    def worker(dev):
+        try:
+            c = sp_conn(dev)
+            try:
+                while time.perf_counter() < end and not j["cancel"]:
+                    if kind == "down":
+                        c.request("GET", "/__down?bytes=25000000", headers={"User-Agent": UA})
+                        r = c.getresponse()
+                        while time.perf_counter() < end and not j["cancel"]:
+                            b = r.read(65536)
+                            if not b:
+                                break
+                            with lk:
+                                total[0] += len(b)
+                        if time.perf_counter() >= end:
+                            break
+                        r.read()
+                    else:
+                        c.request("POST", "/__up", body=chunk, headers={"User-Agent": UA, "Content-Length": str(len(chunk))})
+                        r = c.getresponse()
+                        r.read()
+                        with lk:
+                            total[0] += len(chunk)
+            finally:
+                c.close()
+        except Exception as e:
+            errs.append(str(e))
+
+    ts = [threading.Thread(target=worker, args=(devs[i % len(devs)],), daemon=True) for i in range(conns)]
+    for t in ts:
+        t.start()
+    samples = [(0.0, 0)]
+    while time.perf_counter() < end + 0.3 and any(t.is_alive() for t in ts):
+        time.sleep(0.2)
+        el = time.perf_counter() - t0
+        with lk:
+            samples.append((el, total[0]))
+        back = [x for x in samples if x[0] >= el - 1.0]
+        a, b = back[0], samples[-1]
+        if b[0] > a[0]:
+            j["cur"] = (b[1] - a[1]) * 8 / 1e6 / (b[0] - a[0])
+    for t in ts:
+        t.join(timeout=3)
+    if total[0] == 0:
+        raise RuntimeError(errs[0] if errs else "No data received. Does this adapter have internet?")
+    el = min(samples[-1][0], secs)
+    ramp = [x for x in samples if x[0] >= RAMP]
+    if len(ramp) >= 2 and ramp[-1][0] > ramp[0][0]:
+        return (ramp[-1][1] - ramp[0][1]) * 8 / 1e6 / (ramp[-1][0] - ramp[0][0])
+    return total[0] * 8 / 1e6 / max(el, 0.1)
+
+
+def save_hist(rec):
+    with LOCK:
+        try:
+            with open(SPEED_FILE) as f:
+                h = json.load(f)
+        except Exception:
+            h = []
+        h.insert(0, rec)
+        os.makedirs(CFG_DIR, mode=0o700, exist_ok=True)
+        with open(SPEED_FILE, "w") as f:
+            json.dump(h[:50], f)
+
+
+def run_speed(j):
+    try:
+        for i, devs in enumerate(j["plan"]):
+            if j["cancel"]:
+                break
+            j["idx"], j["label"], j["cur"] = i, " + ".join(devs), 0
+            j["phase"] = "ping"
+            pings = []
+            ths = []
+            def pp(d):
+                pings.append(sp_ping(d))
+            for d in devs:
+                t = threading.Thread(target=pp, args=(d,))
+                t.start()
+                ths.append(t)
+            for t in ths:
+                t.join()
+            if len(pings) != len(devs):
+                raise RuntimeError("Ping failed. Does the adapter have internet?")
+            ping = sum(x[0] for x in pings) / len(pings)
+            jit = sum(x[1] for x in pings) / len(pings)
+            j["phase"] = "download"
+            dl = sp_phase(j, devs, DL_SECS, "down")
+            j["phase"], j["cur"] = "upload", 0
+            ul = sp_phase(j, devs, UL_SECS, "up")
+            rec = {"t": int(time.time()), "label": " + ".join(devs), "devs": devs, "dl": round(dl, 1), "ul": round(ul, 1), "ping": round(ping, 1), "jitter": round(jit, 1)}
+            j["res"].append(rec)
+            save_hist(rec)
+        j["state"] = "cancelled" if j["cancel"] else "done"
+        j["phase"] = "done"
+    except Exception as e:
+        log_err("speed test: %s" % e)
+        j["state"], j["error"] = "error", str(e)
+
+
+def act_speed_start(body):
+    global SPEED
+    allp = {d["dev"]: d for d in list_devices()}
+    devs = [d for d in body.get("devs", []) if d in allp and allp[d]["on"]]
+    if not devs:
+        raise ValueError("Select a connected adapter")
+    if body.get("compare"):
+        if len(devs) != 2:
+            raise ValueError("Comparison needs exactly two adapters")
+        plan = [[devs[0]], [devs[1]], devs]
+    else:
+        plan = [devs[:2]]
+    with SPEED_LOCK:
+        if SPEED.get("state") == "running":
+            raise ValueError("A test is already running")
+        SPEED = {"state": "running", "plan": plan, "idx": 0, "label": "", "phase": "ping", "cur": 0.0, "res": [], "error": "", "cancel": False}
+        threading.Thread(target=run_speed, args=(SPEED,), daemon=True).start()
+    return {"msg": "Speed test started"}
+
+
+def act_speed_cancel(body):
+    SPEED["cancel"] = True
+    return {"msg": "Stopping..."}
+
+
+def speed_status():
+    j = SPEED
+    if j.get("state") == "idle":
+        return {"state": "idle"}
+    return {k: j[k] for k in ("state", "plan", "idx", "label", "phase", "cur", "res", "error")}
+
+
+def act_speed_clear(body):
+    with LOCK:
+        try:
+            os.remove(SPEED_FILE)
+        except OSError:
+            pass
+    return {"msg": "History cleared"}
+
+
 POST_ROUTES = {
     "/api/power": act_power, "/api/ip": act_ip, "/api/priority": act_priority, "/api/scan": act_scan,
     "/api/wifi/connect": act_wifi_connect, "/api/hotspot": act_hotspot, "/api/share": act_share,
     "/api/bridge": act_bridge, "/api/ping": act_ping, "/api/profile/save": act_profile_save,
     "/api/profile/delete": act_profile_delete, "/api/profile/apply": act_profile_apply,
     "/api/admin/password": act_admin_pw, "/api/admin/lan": act_admin_lan, "/api/admin/clear": act_admin_clear,
+    "/api/speed/start": act_speed_start, "/api/speed/cancel": act_speed_cancel, "/api/speed/clear": act_speed_clear,
     "/api/balance": act_balance, "/api/fd/start": act_fd_start, "/api/fd/cancel": act_fd_cancel,
 }
 
@@ -740,6 +922,14 @@ class H(BaseHTTPRequestHandler):
         try:
             if path == "/api/devices":
                 return self.send_json({"devs": list_devices(), "t": time.time()})
+            if path == "/api/speed/status":
+                return self.send_json(speed_status())
+            if path == "/api/speed/history":
+                try:
+                    with open(SPEED_FILE) as f:
+                        return self.send_json({"h": json.load(f)})
+                except Exception:
+                    return self.send_json({"h": []})
             if path == "/api/balance":
                 return self.send_json(balance_status())
             if path == "/api/fd/status":
