@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Run from the netmanager folder:  ./update
+D="$(cd "$(dirname "$0")" && pwd)"
+if [ -x "$HOME/netmanager-app/update.sh" ]; then exec bash "$HOME/netmanager-app/update.sh" "$@"; else exec bash "$D/update.sh" "$@"; fi

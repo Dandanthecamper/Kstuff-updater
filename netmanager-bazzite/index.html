@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Network Manager</title>
+<style>
+:root{--bg:#070914;--card:rgba(22,24,48,.46);--tx:#eaf0ff;--tx2:#8f9bc4;--bd:rgba(150,170,255,.16);--ac:#35e0ff;--ac2:#9b6bff;--acbg:rgba(53,224,255,.12);--ok:#45ff9a;--er:#ff7a8a;--neu:rgba(255,255,255,.07)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 700px at 70% -10%,#1a1450 0%,#070914 60%);color:var(--tx);font:15px/1.5 "Segoe UI",system-ui,sans-serif;min-height:100vh}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#app,#login{position:relative;z-index:1}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 24px;border-bottom:1px solid var(--bd);backdrop-filter:blur(12px);background:rgba(7,9,20,.45)}
+h1{font-size:19px;font-weight:600;margin:0;letter-spacing:.3px;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 small{-webkit-text-fill-color:var(--tx2);font-weight:400}
+.wrap{max-width:1000px;margin:18px auto;padding:0 16px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px}
+@media(max-width:700px){.wrap{grid-template-columns:1fr}}
+.card,.ad{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:var(--card);border:1px solid var(--bd);border-radius:16px}
+.card{padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.ad{display:flex;align-items:center;gap:10px;padding:11px 12px;cursor:pointer;margin-bottom:10px;transition:transform .15s,border-color .15s}
+.ad:hover{transform:translateX(3px);border-color:var(--ac)}
+.ad.sel{border:1px solid var(--ac);box-shadow:0 0 18px rgba(53,224,255,.25)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.row:last-child{border:0}
+button,select,input{font:inherit;color:var(--tx);background:rgba(255,255,255,.05);border:1px solid var(--bd);border-radius:10px;padding:7px 13px;outline:none}
+input:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(53,224,255,.15)}
+select option{background:#14162e}
+button{cursor:pointer;transition:all .15s}button:hover{border-color:var(--ac);box-shadow:0 0 12px rgba(53,224,255,.3)}
+button.on{background:var(--acbg);color:var(--ac);border-color:var(--ac)}
+button.pri{background:linear-gradient(90deg,var(--ac),var(--ac2));color:#06081a;border:0;font-weight:600}
+input[type=range]{padding:0;accent-color:var(--ac)}
+.tabs{margin-bottom:14px;display:flex;flex-wrap:wrap;gap:6px}
+.sw{width:44px;height:24px;border-radius:12px;background:rgba(255,255,255,.14);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.sw i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:var(--ok);box-shadow:0 0 12px rgba(69,255,154,.5)}.sw.on i{left:23px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:14px}
+.m{background:var(--neu);border:1px solid var(--bd);border-radius:12px;padding:10px 12px}.m b{display:block;font-weight:600;font-size:17px}.m span{font-size:12px;color:var(--tx2)}
+.bar{height:7px;background:var(--neu);border-radius:4px;width:70px;display:inline-block;vertical-align:middle;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ok));border-radius:4px}
+.pbar{height:14px;background:var(--neu);border-radius:7px;overflow:hidden;display:flex;margin:6px 0}.pbar i{display:block;height:100%;transition:width .4s}
+#msg{margin:14px 0;min-height:22px;font-size:14px}.err{color:var(--er)}.good{color:var(--ok)}
+pre{background:rgba(0,0,0,.35);padding:10px;border-radius:10px;overflow:auto;font-size:12px;max-height:220px}
+small{color:var(--tx2)}
+#login{max-width:350px;margin:12vh auto;text-align:center}#login input{width:100%;margin:12px 0}
+</style></head><body>
+<canvas id="bg"></canvas>
+<div id="login" class="card" style="display:none">
+ <h1>Network Manager</h1><small id="lsub">Enter the panel password</small>
+ <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+ <button class="pri" style="width:100%" onclick="login()">Sign in</button><div id="lerr" class="err" style="margin-top:8px"></div>
+</div>
+<div id="app" style="display:none">
+<header><h1>Network Manager <small>for Bazzite</small></h1><span><small id="clock"></small></span></header>
+<div class="wrap"><div id="list"></div><div><div class="card"><div id="head"></div><div class="tabs" id="tabs"></div><div id="pane"></div></div><div id="msg"></div></div></div>
+</div>
+<script src="/scene3d.js"></script>
+<script>
+var SC=null;
+var S={bal:{helper:true,on:false},fd:{state:'idle'},devs:[],cur:null,tab:'Overview',prev:{},rate:{},profiles:[],nets:[],admin:null,busy:false,scanDev:null};
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function say(t,bad){var m=$('msg');m.className=bad?'err':'good';m.textContent=t}
+async function api(path,body){
+ var o=body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json','X-NM':'1'},body:JSON.stringify(body)};
+ var r=await fetch(path,o);var j={};try{j=await r.json()}catch(e){}
+ if(r.status==401){showLogin();throw new Error('Signed out')}
+ if(!r.ok)throw new Error(j.error||('Error '+r.status));return j}
+async function act(path,body,ok){
+ if(S.busy)return;S.busy=true;say('Working...');
+ try{var j=await api(path,body);say(j.msg||ok||'Done');await refresh(true);return j}
+ catch(e){say(e.message,true)}finally{S.busy=false}}
+async function init(){
+ var s=await (await fetch('/api/state')).json();
+ if(!s.auth)return showLogin(s.setup);
+ $('login').style.display='none';$('app').style.display='block';if(!SC&&window.NMScene){try{SC=NMScene.startScene($('bg'))}catch(e){}}
+ await refresh(true);setInterval(function(){refresh(false)},3000)}
+function showLogin(setup){$('app').style.display='none';$('login').style.display='block';
+ if(setup===false)$('lsub').textContent='No password set. Run install.sh again.'}
+async function login(){
+ try{await api('/api/login',{password:$('pw').value});$('pw').value='';init()}catch(e){$('lerr').textContent=e.message}}
+$('pw').addEventListener('keydown',function(e){if(e.key=='Enter')login()});
+async function refresh(full){
+ try{var j=await api('/api/devices');var now=j.t;
+  j.devs.forEach(function(d){var p=S.prev[d.dev];if(p&&now>p.t){S.rate[d.dev]={rx:(d.rx-p.rx)/(now-p.t),tx:(d.tx-p.tx)/(now-p.t)}}S.prev[d.dev]={rx:d.rx,tx:d.tx,t:now}});
+  S.devs=j.devs;if(!S.cur||!S.devs.some(function(d){return d.dev==S.cur}))S.cur=S.devs.length?S.devs[0].dev:null;
+  drawList();pushScene();if(full||S.tab=='Overview')render(full);else if(S.tab=='Combine')liveComb()}
+ catch(e){if(full)say(e.message,true)}
+ $('clock').textContent=new Date().toLocaleTimeString()}
+function cur(){return S.devs.filter(function(d){return d.dev==S.cur})[0]}
+function spd(b){if(!b||b<0)b=0;if(b>1048576)return(b/1048576).toFixed(1)+' MB/s';return(b/1024).toFixed(0)+' KB/s'}
+function sz(b){var u=['B','KB','MB','GB','TB'],i=0;while(b>=1024&&i<4){b/=1024;i++}return b.toFixed(i?1:0)+' '+u[i]}
+function drawList(){
+ $('list').innerHTML=S.devs.map(function(d){return '<div class="ad'+(d.dev==S.cur?' sel':'')+'" onclick="pick(\''+esc(d.dev)+'\')"><span class="dot" style="background:'+(d.on?'var(--ok)':'var(--bd)')+'"></span><div><div style="font-weight:500">'+esc(d.dev)+'</div><small>'+esc(d.on?(d.ip[0]||'connected'):d.state)+' - '+esc(d.type)+'</small></div></div>'}).join('')||'<small>No adapters found</small>'}
+function pick(d){S.cur=d;if(S.tab=='Wi-Fi scan'&&cur().type!='wifi')S.tab='Overview';drawList();render(true)}
+function setTab(t){S.tab=t;render(true);if(t=='Profiles')loadProfiles();if(t=='Admin')loadAdmin();if(t=='Combine')loadBal()}
+var TABS=['Overview','IP and DNS','Priority','Combine','Wi-Fi scan','Share','Profiles','Admin'];
+function render(){
+ var d=cur();
+ $('tabs').innerHTML=TABS.map(function(t){if(t=='Wi-Fi scan'&&(!d||d.type!='wifi'))return'';return'<button class="'+(t==S.tab?'on':'')+'" onclick="setTab(\''+t+'\')">'+t+'</button>'}).join('');
+ if(!d&&['Admin','Profiles','Combine'].indexOf(S.tab)<0){$('head').innerHTML='';$('pane').innerHTML='<small>No adapter selected.</small>';return}
+ $('head').innerHTML=(d&&['Admin','Profiles','Combine'].indexOf(S.tab)<0)?'<div class="row" style="border:0;padding-top:0"><div><b style="font-weight:500;font-size:17px">'+esc(d.dev)+'</b><br><small>'+esc(d.mac)+' - '+esc(d.type)+(d.conn?' - profile: '+esc(d.conn):'')+'</small></div><div class="sw'+(d.on?' on':'')+'" onclick="togglePower()" title="Enable or disable"><i></i></div></div>':'';
+ var f={'Overview':vOverview,'IP and DNS':vIp,'Priority':vPrio,'Combine':vCombine,'Wi-Fi scan':vWifi,'Share':vShare,'Profiles':vProfiles,'Admin':vAdmin}[S.tab];
+ var keep=document.activeElement&&document.activeElement.id;
+ $('pane').innerHTML=f(d);
+ if(keep&&$(keep))try{$(keep).focus()}catch(e){}}
+function togglePower(){var d=cur();act('/api/power',{dev:d.dev,on:!d.on})}
+function vOverview(d){
+ var r=S.rate[d.dev]||{rx:0,tx:0};var w=d.wifi||{};
+ return '<div class="grid"><div class="m"><span>Status</span><b>'+esc(d.state)+'</b></div><div class="m"><span>Link speed</span><b>'+esc(d.speed||'-')+'</b></div><div class="m"><span>Download now</span><b>'+spd(r.rx)+'</b></div><div class="m"><span>Upload now</span><b>'+spd(r.tx)+'</b></div></div>'
+ +'<div class="row"><span>IP address</span><b style="font-weight:500">'+esc(d.ip.join(', ')||'-')+'</b></div>'
+ +'<div class="row"><span>Gateway</span><b style="font-weight:500">'+esc(d.gw||'-')+'</b></div>'
+ +'<div class="row"><span>DNS</span><b style="font-weight:500">'+esc(d.dns.join(', ')||'-')+'</b></div>'
+ +'<div class="row"><span>Mode / MTU / metric</span><b style="font-weight:500">'+esc((d.method||'-')+' / '+d.mtu+' / '+(d.metric<0?'auto':d.metric))+'</b></div>'
+ +(w.ssid?'<div class="row"><span>Wi-Fi</span><b style="font-weight:500">'+esc(w.ssid)+' - '+esc(w.signal)+'% - ch '+esc(w.chan)+' - '+esc(w.freq)+'</b></div>':'')
+ +'<div class="row"><span>Total received / sent</span><b style="font-weight:500">'+sz(d.rx)+' / '+sz(d.tx)+'</b></div>'
+ +'<div class="row"><span>Connectivity test</span><span><input id="ph" value="1.1.1.1" style="width:140px"> <button onclick="doPing()">Ping</button></span></div><pre id="po" style="display:none"></pre>'}
+async function doPing(){var o=$('po');o.style.display='block';o.textContent='Pinging...';
+ try{var j=await api('/api/ping',{host:$('ph').value});o.textContent=j.out}catch(e){o.textContent=e.message}}
+function vIp(d){
+ var ip=d.ip[0]||'';var a=ip.split('/');var st=d.method=='manual';
+ return '<div class="row"><span>Mode</span><select id="md" onchange="ipMode()"><option value="dhcp"'+(st?'':' selected')+'>DHCP (automatic)</option><option value="static"'+(st?' selected':'')+'>Static</option></select></div>'
+ +'<div class="row"><span>IP address (add /24 if needed)</span><input id="ip" value="'+esc(ip)+'" '+(st?'':'disabled')+'></div>'
+ +'<div class="row"><span>Gateway</span><input id="gw" value="'+esc(d.gw)+'" '+(st?'':'disabled')+'></div>'
+ +'<div class="row"><span>DNS</span><span><select onchange="if(this.value)$(\'dns\').value=this.value"><option value="">Presets</option><option value="1.1.1.1, 1.0.0.1">Cloudflare</option><option value="8.8.8.8, 8.8.4.4">Google</option><option value="9.9.9.9">Quad9</option></select> <input id="dns" value="'+esc(d.dns.join(', '))+'"></span></div>'
+ +'<div class="row"><span>MTU (0 = automatic)</span><input id="mtu" type="number" value="'+(d.method?0:0)+'" style="width:110px"></div>'
+ +'<div class="row" style="border:0"><span><input id="pn" placeholder="Profile name" style="width:150px"> <button onclick="saveProfile()">Save as profile</button></span><button class="pri" onclick="applyIp()">Apply</button></div>'
+ +'<small>Current MTU: '+d.mtu+'. Leave 0 to keep automatic.</small>'}
+function ipMode(){var st=$('md').value=='static';$('ip').disabled=!st;$('gw').disabled=!st}
+function ipBody(){return{dev:S.cur,mode:$('md').value,ip:$('ip').value.trim(),gw:$('gw').value.trim(),dns:$('dns').value.trim(),mtu:parseInt($('mtu').value||0)}}
+function applyIp(){var b=ipBody();if(b.mode=='static'&&!b.ip){say('Enter an IP address for static mode',true);return}act('/api/ip',b)}
+function saveProfile(){var b=ipBody();b.name=$('pn').value;act('/api/profile/save',b)}
+function vPrio(){
+ var s=S.devs.filter(function(d){return d.conn}).sort(function(a,b){return(a.metric<0?9999:a.metric)-(b.metric<0?9999:b.metric)});
+ S.order=s.map(function(d){return d.dev});
+ return '<small>The first adapter is used for internet when several are connected.</small>'+s.map(function(d,k){return '<div class="row"><span>'+(k+1)+'. '+esc(d.dev)+(k==0?' <small class="good">preferred</small>':'')+'</span><span><small>metric '+(d.metric<0?'auto':d.metric)+'</small> <button onclick="mv('+k+',-1)">Up</button> <button onclick="mv('+k+',1)">Down</button></span></div>'}).join('')||'<small>No active profiles.</small>'}
+function mv(k,x){var o=S.order.slice();var j=k+x;if(j<0||j>=o.length)return;var t=o[k];o[k]=o[j];o[j]=t;act('/api/priority',{order:o})}
+function vWifi(d){
+ return '<div style="margin-bottom:8px"><button onclick="scan()">Rescan</button> <small>Shows channel and band (2.4 / 5 GHz).</small></div><div id="nets">'+netsHtml()+'</div>'}
+function netsHtml(){return S.nets.map(function(n,i){var b=parseInt(n.freq)>=5000?'5 GHz':'2.4 GHz';return '<div class="row"><span>'+esc(n.ssid)+(n.inuse?' <small class="good">connected</small>':'')+' <small>'+esc(n.sec)+' - ch '+esc(n.chan)+' - '+b+'</small></span><span><span class="bar"><i style="width:'+n.signal+'%"></i></span> <small>'+n.signal+'%</small> <button onclick="wc('+i+')">Connect</button></span></div>'}).join('')||'<small>Press Rescan.</small>'}
+async function scan(){say('Scanning...');try{var j=await api('/api/scan',{dev:S.cur});S.nets=j.nets;say(j.nets.length+' network(s) found');$('nets').innerHTML=netsHtml()}catch(e){say(e.message,true)}}
+function wc(i){var n=S.nets[i];var pw='';if(n.sec&&n.sec!='Open'&&n.sec!='--'){pw=prompt('Password for '+n.ssid);if(pw===null)return}act('/api/wifi/connect',{dev:S.cur,ssid:n.ssid,password:pw})}
+function vShare(d){
+ var eth=S.devs.filter(function(x){return x.type=='ethernet'});
+ return '<div class="row"><span>Share internet to this adapter<br><small>Turns on NAT + DHCP on '+esc(d.dev)+' (the other adapter provides internet)</small></span><div class="sw'+(d.method=='shared'?' on':'')+'" onclick="act(\'/api/share\',{dev:\''+esc(d.dev)+'\',on:'+(d.method!='shared')+'})"><i></i></div></div>'
+ +(d.type=='wifi'?'<div class="row"><span>Wi-Fi hotspot<br><small>Uses '+esc(d.dev)+' as an access point</small></span><span><input id="hs" placeholder="Name" value="Bazzite-AP" style="width:120px"> <input id="hp" placeholder="Password (8+)" style="width:130px"> <button onclick="hot(true)">Start</button> <button onclick="hot(false)">Stop</button></span></div>':'')
+ +'<div class="row"><span>Bridge (br0)<br><small>Join Ethernet adapters into one network</small></span><span>'+eth.map(function(x){return '<label><input type="checkbox" class="bs" value="'+esc(x.dev)+'"> '+esc(x.dev)+'</label> '}).join('')+'<button onclick="br(true)">Create</button> <button onclick="br(false)">Remove</button></span></div>'}
+function hot(on){act('/api/hotspot',{dev:S.cur,on:on,ssid:on?$('hs').value:'',password:on?$('hp').value:''})}
+function br(on){var s=[].slice.call(document.querySelectorAll('.bs:checked')).map(function(x){return x.value});act('/api/bridge',{on:on,slaves:s})}
+async function loadProfiles(){try{S.profiles=(await api('/api/profiles')).profiles;render()}catch(e){}}
+function vProfiles(d){
+ return (S.profiles.map(function(p,i){return '<div class="row"><span>'+esc(p.name)+' <small>'+esc(p.mode==='static'?p.ip+' gw '+p.gw:'DHCP')+(p.dns?' - dns '+esc(p.dns):'')+(p.mtu?' - mtu '+p.mtu:'')+'</small></span><span>'+(d?'<button onclick="pa('+i+')">Apply to '+esc(d.dev)+'</button> ':'')+'<button onclick="pd('+i+')">Delete</button></span></div>'}).join('')||'<small>No profiles yet. Save one from the IP and DNS tab.</small>')}
+function pa(i){act('/api/profile/apply',{name:S.profiles[i].name,dev:S.cur})}
+async function pd(i){await act('/api/profile/delete',{name:S.profiles[i].name});loadProfiles()}
+async function loadAdmin(){try{S.admin=await api('/api/admin');render()}catch(e){}}
+function vAdmin(){var a=S.admin;if(!a)return'<small>Loading...</small>';
+ return '<div class="row"><span>Version</span><b style="font-weight:500">'+esc(a.version)+' - '+esc(a.nm)+'</b></div>'
+ +'<div class="row"><span>Allow access from the local network<br><small>Off = this PC only (safer). Restarts the service.</small></span><div class="sw'+(a.lan?' on':'')+'" onclick="act(\'/api/admin/lan\',{lan:'+!a.lan+'})"><i></i></div></div>'
+ +'<div class="row"><span>Update<br><small>Open a terminal and type <b>update</b> to get the latest version from GitHub.</small></span><span><small>v'+esc(a.version)+'</small></span></div>'
+ +'<div class="row"><span>Change password</span><span><input id="op" type="password" placeholder="Current" style="width:120px"> <input id="np" type="password" placeholder="New (6+)" style="width:120px"> <button onclick="cp()">Change</button></span></div>'
+ +'<div class="row"><span>Error log ('+a.errors.length+')</span><span><button onclick="act(\'/api/admin/clear\',{}).then(loadAdmin)">Clear</button> <button onclick="out()">Sign out</button></span></div><pre>'+esc(a.errors.join('\n')||'No errors')+'</pre>'}
+function cp(){act('/api/admin/password',{old:$('op').value,new:$('np').value})}
+async function out(){await api('/api/logout',{});location.reload()}
+
+S.comb=(function(){try{return JSON.parse(localStorage.getItem('nmcomb'))||{}}catch(e){return{}}})();
+if(!S.comb.sel)S.comb.sel=[];S.comb.share=S.comb.share||50;S.comb.conns=S.comb.conns||8;
+function saveComb(){try{localStorage.setItem('nmcomb',JSON.stringify(S.comb))}catch(e){}}
+function pushScene(){if(SC)SC.update(S.devs,S.rate,S.bal.on?S.comb.sel:[])}
+function elig(){return S.devs.filter(function(d){return d.on&&d.ip.length})}
+function fixSel(){var e=elig().map(function(d){return d.dev});S.comb.sel=S.comb.sel.filter(function(x){return e.indexOf(x)>=0});
+ if(S.comb.sel.length<2){var w=elig().filter(function(d){return d.type=='wifi'}).concat(elig()).map(function(d){return d.dev});w.forEach(function(x){if(S.comb.sel.length<2&&S.comb.sel.indexOf(x)<0)S.comb.sel.push(x)})}}
+async function loadBal(){try{S.bal=await api('/api/balance');var f=await api('/api/fd/status');S.fd=f;render();fdLoop()}catch(e){}}
+function vCombine(){
+ fixSel();var e=elig();
+ if(e.length<2)return '<small>You need two connected adapters (for example the built-in Wi-Fi and a USB dongle, each connected to a network).</small>';
+ var two=S.comb.sel.length==2,sh=S.comb.share;
+ var pick=e.map(function(d){return '<label style="margin-right:12px"><input type="checkbox" '+(S.comb.sel.indexOf(d.dev)>=0?'checked':'')+' onchange="selDev(\''+esc(d.dev)+'\',this.checked)"> '+esc(d.dev)+' <small>'+esc(d.type)+(d.wifi&&d.wifi.ssid?' - '+esc(d.wifi.ssid):'')+'</small></label>'}).join('');
+ var links=S.comb.sel.map(function(x,i){return '<div class="m"><span>'+esc(x)+'</span><b id="lr'+i+'">0 KB/s</b><div class="pbar" style="height:7px"><i id="lb'+i+'" style="width:0;background:'+(i?'var(--ac2)':'var(--ac)')+'"></i></div></div>'}).join('');
+ var bal='<div class="card" style="margin-bottom:14px;background:rgba(255,255,255,.03)"><div class="row" style="border:0"><span><b style="font-weight:600">Combine links (load balancing)</b><br><small>'+(S.bal.helper?'Spreads connections across both adapters.':'Helper not installed: run install.sh again (sudo needed once).')+'</small></span><div class="sw'+(S.bal.on?' on':'')+'" onclick="togBal()"><i></i></div></div>'
+ +'<div style="margin:6px 0 10px">'+pick+'</div><div class="grid">'+links+'</div>'
+ +'<div class="row"><span>Share of traffic: <b id="shl" style="font-weight:600">'+sh+' / '+(100-sh)+'</b></span><input type="range" min="10" max="90" step="5" value="'+sh+'" style="flex:1;min-width:140px" oninput="shChg(this.value)" onchange="shSave()"></div>'
+ +'<div class="row" style="border:0"><span>Total now: <b id="ltot" style="font-weight:600">0 KB/s</b></span><button onclick="act(\'/api/balance\',{on:false})">Restore normal routing</button></div></div>';
+ var j=S.fd,run=j.state=='running'||j.state=='starting';
+ var fd='<div class="card" style="background:rgba(255,255,255,.03)"><b style="font-weight:600">Fast download</b> <small>one big file over both links</small>'
+ +'<div class="row"><input id="fu" placeholder="https://example.com/big-file.zip" style="flex:1;min-width:200px"> <button class="pri" onclick="fdStart()">Start</button> <button onclick="act(\'/api/fd/cancel\',{})">Cancel</button></div>'
+ +'<div class="row"><span>Connections: <b id="fcn" style="font-weight:600">'+S.comb.conns+'</b></span><input type="range" min="2" max="16" value="'+S.comb.conns+'" style="flex:1;min-width:140px" oninput="document.getElementById(\'fcn\').textContent=this.value;S.comb.conns=+this.value;saveComb()"></div>'
+ +'<div id="fer" class="err"></div><div class="pbar" id="fpb"></div><div class="row" style="border:0"><small id="fst">Idle. Saved to Downloads/NetManager.</small><b id="fsp" style="font-weight:600"></b></div></div>';
+ return bal+fd}
+function selDev(d,on){var s=S.comb.sel;if(on&&s.indexOf(d)<0)s.push(d);if(!on)s=S.comb.sel=s.filter(function(x){return x!=d});if(s.length>2)s.shift();saveComb();render(true)}
+function shChg(v){S.comb.share=+v;var e=$('shl');if(e)e.textContent=v+' / '+(100-v)}
+function shSave(){saveComb();if(S.bal.on)togBal(true)}
+async function togBal(keep){var want=keep===true?true:!S.bal.on;
+ if(want&&S.comb.sel.length!=2){say('Pick exactly two adapters',true);return}
+ await act('/api/balance',{on:want,devs:S.comb.sel,share:S.comb.share});try{S.bal=await api('/api/balance')}catch(e){}render(true)}
+function liveComb(){var t=0;S.comb.sel.forEach(function(x,i){var r=(S.rate[x]||{rx:0}).rx;t+=r;var a=$('lr'+i),b=$('lb'+i);if(a)a.textContent=spd(r);if(b)b.style.width=Math.min(100,r/2500000*100)+'%'});var e=$('ltot');if(e)e.textContent=spd(t)}
+function fdStart(){var u=$('fu').value.trim();if(!/^https?:\/\/.+/i.test(u)){$('fer').textContent='Enter a link starting with http:// or https://';return}$('fer').textContent='';
+ act('/api/fd/start',{url:u,devs:S.comb.sel,conns:S.comb.conns,share:S.comb.share}).then(function(){fdLoop()})}
+var fdT=null,fdPrev=null;
+function fdLoop(){if(fdT)return;fdT=setInterval(async function(){
+ if(S.tab!='Combine'){clearInterval(fdT);fdT=null;return}
+ try{var j=await api('/api/fd/status');S.fd=j;fdDraw(j);if(['running','starting'].indexOf(j.state)<0){clearInterval(fdT);fdT=null}}catch(e){}},1000)}
+function fdDraw(j){var pb=$('fpb');if(!pb)return;var tot=j.total||0,cols=['var(--ac)','var(--ac2)'];
+ if(j.per){pb.innerHTML=Object.keys(j.per).map(function(k,i){return '<i style="width:'+(tot?j.per[k]/tot*100:0)+'%;background:'+cols[i%2]+'" title="'+esc(k)+'"></i>'}).join('')}
+ var now=Date.now(),sp=0;if(fdPrev&&j.done>=fdPrev.d)sp=(j.done-fdPrev.d)/((now-fdPrev.t)/1000);fdPrev={d:j.done,t:now};
+ var txt={idle:'Idle. Saved to Downloads/NetManager.',starting:'Contacting the server...',running:'Downloading '+esc(j.name)+' ('+sz(j.done)+' of '+(tot?sz(tot):'?')+')'+(j.ranged===false?' - single link only (server has no range support)':''),done:'Done: '+esc(j.path),error:'Failed: '+esc(j.error),cancelled:'Cancelled'}[j.state]||'';
+ $('fst').innerHTML=txt;$('fsp').textContent=j.state=='running'?spd(sp):(tot&&j.state=='done'?'100%':'');if(j.state=='error')$('fer').textContent=j.error}
+init();
+</script></body></html>
